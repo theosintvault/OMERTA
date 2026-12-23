@@ -33,7 +33,7 @@ class MarkdownReadError(Exception):
 
 
 def collect_markdown_files(root: Path) -> List[Path]:
-    return sorted(path for path in root.rglob("*.md") if ".git" not in path.parts)
+    return sorted(path for path in root.rglob("*.md") if ".git" not in path.parts and not path.is_symlink())
 
 
 def validate_required_files(root: Path, required_files: Iterable[str] | None = None) -> List[str]:
