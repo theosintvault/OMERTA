@@ -10,8 +10,8 @@ permissions:
   contents: read
 
 jobs:
-  foundation-validation:
-    name: Foundation validation
+  validation:
+    name: Repository and engine validation
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -25,5 +25,7 @@ jobs:
       - name: Validate repository files and links
         run: python scripts/validate_repo.py --root .
 
-      - name: Run validation tests
-        run: python -m unittest discover -s tests -p 'test_*.py'
+      - name: Run repository and engine tests
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -p 'test_*.py' -v
