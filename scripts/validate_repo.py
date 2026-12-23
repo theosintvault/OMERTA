@@ -33,14 +33,14 @@ class MarkdownReadError(Exception):
 
 
 def collect_markdown_files(root: Path) -> List[Path]:
-    return sorted(path for path in root.rglob("*.md") if ".git" not in path.parts)
+    return sorted(path for path in root.rglob("*.md") if ".git" not in path.parts and not path.is_symlink())
 
 
 def validate_required_files(root: Path, required_files: Iterable[str] | None = None) -> List[str]:
     required = REQUIRED_FILES if required_files is None else required_files
     errors: List[str] = []
     for relative_path in required:
-        if not (root / relative_path).exists():
+        if not (root / relative_path).is_file():
             errors.append(f"Missing required file: {relative_path}")
     return errors
 
@@ -88,10 +88,16 @@ def iter_relative_markdown_links(markdown_file: Path) -> Iterable[str]:
             raw_link = content[start:index].strip()
             cursor = index + 1
 
-        link = raw_link.split("#", 1)[0].split("?", 1)[0].strip()
+        link = raw_link.split(None, 1)[0] if raw_link.split() else ""
+        link = link.replace("\\\\(", "(").replace("\\\\)", ")").strip()
+        link = link.split("#", 1)[0].split("?", 1)[0].strip()
         if not link:
             continue
-        parsed_link = urlsplit(link)
+        try:
+            parsed_link = urlsplit(link)
+        except ValueError:
+            yield link
+            continue
         if parsed_link.scheme or link.startswith("//"):
             continue
         yield link
@@ -115,8 +121,13 @@ def validate_markdown_links(root: Path) -> List[str]:
     errors: List[str] = []
     for markdown_file in collect_markdown_files(root):
         try:
-            links = list(iter_relative_markdown_links(markdown_file))
-        except MarkdownReadError:
+            resolved_source = markdown_file.resolve()
+            if not is_within_root(root, resolved_source):
+                relative_source = markdown_file.relative_to(root)
+                errors.append(f"Out-of-repository markdown file: {relative_source}")
+                continue
+            links = list(iter_relative_markdown_links(resolved_source))
+        except (MarkdownReadError, OSError, RuntimeError):
             relative_source = markdown_file.relative_to(root)
             errors.append(
                 f"Unreadable markdown file (expected UTF-8): {relative_source}"
@@ -125,7 +136,12 @@ def validate_markdown_links(root: Path) -> List[str]:
 
         for link in links:
             lexical_target = normalize_lexical_path(markdown_file.parent / link)
-            resolved_target = lexical_target.resolve()
+            try:
+                resolved_target = lexical_target.resolve()
+            except (OSError, RuntimeError):
+                relative_source = markdown_file.relative_to(root)
+                errors.append(f"Out-of-repository link in {relative_source}: {link}")
+                continue
             if not is_within_root(root, resolved_target):
                 relative_source = markdown_file.relative_to(root)
                 errors.append(
