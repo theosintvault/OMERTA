@@ -1,5 +1,11 @@
 # Source
 
-Application source code will be implemented in this directory.
+The `omerta` package contains the passive OSINT collection engine and command-line interface.
 
-No production investigative functionality is implemented yet.
+Run from the repository root with:
+
+```sh
+PYTHONPATH=src python -m omerta.cli <identifier> [--type username|email|phone|domain|ip_address] [--pivots]
+```
+
+The engine uses only the Python standard library. See the root README for collection scope and limitations.
