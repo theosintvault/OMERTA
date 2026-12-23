@@ -5,10 +5,10 @@ All notable changes to this project are documented in this file.
 ## [Unreleased]
 
 ### Added
+- Passive OSINT engine for public username profile checks, domain DNS/RDAP, IP reverse DNS/RDAP, email-domain checks, and E.164 phone-format validation
+- JSON output and transparent pivot listing based only on observed values
+- Automated tests for investigation inputs, collection results, and pivot output
 
-- Production-ready repository foundation documentation and governance files
-- Repository hygiene and contribution/security/support policies
-- GitHub issue and pull request templates
-- CI workflow for repository validation checks
-- Validation script for required files and Markdown internal link integrity
-- Initial project directory scaffolding (`src/`, `tests/`, `docs/`)
+### Changed
+- README now documents implemented capabilities and their limits instead of describing the repository as foundation-only
+- CI now runs the investigation-engine tests alongside repository validation
