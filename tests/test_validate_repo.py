@@ -157,6 +157,36 @@ class ValidateRepoTests(unittest.TestCase):
             errors = validate_markdown_links(root)
             self.assertEqual(errors, ["Unreadable markdown file (expected UTF-8): doc.md"])
 
+    def test_required_directory_is_not_accepted_as_file(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            root = Path(tmp_dir)
+            (root / "README.md").mkdir()
+            self.assertEqual(
+                validate_required_files(root, required_files=["README.md"]),
+                ["Missing required file: README.md"],
+            )
+
+    def test_markdown_link_title_is_not_part_of_destination(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            root = Path(tmp_dir)
+            (root / "doc.md").write_text('[Guide](docs.md "Reference")\\n', encoding="utf-8")
+            (root / "docs.md").write_text("# Docs\\n", encoding="utf-8")
+            self.assertEqual(validate_markdown_links(root), [])
+
+    def test_symlink_loop_is_reported_without_crashing(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            root = Path(tmp_dir)
+            first = root / "first.md"
+            second = root / "second.md"
+            try:
+                first.symlink_to(second)
+                second.symlink_to(first)
+            except (NotImplementedError, OSError):
+                self.skipTest("Symlinks are not supported in this environment")
+            (root / "doc.md").write_text("[Loop](first.md)\\n", encoding="utf-8")
+            errors = validate_markdown_links(root)
+            self.assertTrue(errors)
+
 
 if __name__ == "__main__":
     unittest.main()
