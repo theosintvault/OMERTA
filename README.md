@@ -1,25 +1,22 @@
 # OMERTA
 
-OMERTA is a passive OSINT collection engine from The OSINT Vault. It accepts a username, email address, phone number, domain, or IP address and returns structured findings from public network metadata.
+OMERTA takes a username, email address, phone number, domain, or IP address and checks public information related to that input.
 
-## Current implementation
+## What it checks
 
-- **Username:** checks a maintained set of public profile URL patterns concurrently. HTTP results are labelled as reachable, not found, restricted/rate-limited, or unavailable.
-- **Domain:** normalizes the domain, resolves A/AAAA records through the system resolver, and requests public RDAP registration data.
-- **IP address:** validates IPv4/IPv6, performs reverse DNS, and requests public RDAP allocation data.
-- **Email:** validates address shape and checks the domain's DNS resolution and RDAP data. It does not attempt mailbox login or breach searches.
-- **Phone:** validates international E.164 format and returns the normalized number. It does not perform subscriber lookup or location tracking.
-- **Pivot output:** lists observed profile URLs, resolved IP addresses, and reverse-DNS hostnames. It does not infer that two records identify the same person.
+A username is checked against 10 public profile URL patterns. Results are marked reachable, not found, restricted, or unavailable.
 
-The current username catalog contains 10 profile patterns. OMERTA does not claim 698-platform coverage, 30 integrated data sources, or 80+ search endpoints.
+A domain is normalized, resolved through the system DNS resolver, and checked against public RDAP registration data. An IP address is validated, reverse-resolved, and checked against RDAP.
 
-## Requirements
+An email address is checked for valid format. OMERTA then checks the domain's DNS and registration data. It does not log in to mailboxes or search breach databases.
 
-Python 3.10 or later. The investigation engine uses the Python standard library and requires no third-party packages.
+A phone number is checked for E.164 format and normalized. OMERTA does not look up subscribers or track phone locations.
+
+Pivot output contains profile URLs, resolved IP addresses, and reverse-DNS hostnames observed during the checks. It does not claim that separate results belong to the same person.
 
 ## Run
 
-From the repository root:
+Python 3.10 or later. No third-party packages are required.
 
 ```sh
 PYTHONPATH=src python -m omerta.cli sample_username
@@ -29,21 +26,15 @@ PYTHONPATH=src python -m omerta.cli 8.8.8.8 --type ip_address --pivots
 PYTHONPATH=src python -m omerta.cli +14155552671 --type phone
 ```
 
-## Test
+## Tests
 
 ```sh
 PYTHONPATH=src python -m unittest discover -s tests -p 'test_*.py' -v
 python scripts/validate_repo.py --root .
 ```
 
-## Collection and interpretation limits
+OMERTA makes passive public-source requests. It does not bypass logins or access controls, scrape private pages, or search breached data. A profile URL that responds is a lead to review, not proof of identity. Remote sites may block or limit requests, so a restricted or unavailable response is not the same as a confirmed absence.
 
-OMERTA performs passive public-source checks. It does not bypass authentication, evade access controls, scrape private content, access breached datasets, or identify a person from a matching username. A reachable URL is an investigative lead, not identity verification. Remote services may rate-limit or block automated requests; those results are reported as restricted or unavailable rather than treated as confirmed absence.
+Use it for lawful research. Do not put credentials, private case records, or sensitive personal information in public issues.
 
-## Security and responsible use
-
-Use OMERTA only for lawful, authorized research. Do not use its outputs to harass, stalk, discriminate against, or unlawfully profile people. Treat collected data as unverified until independently corroborated. Do not submit credentials, private investigative records, or sensitive personal information to public issues.
-
-## Contributing
-
-Focused contributions are welcome. Open an issue before submitting a substantial change. See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md) before submitting changes or reporting a vulnerability.
