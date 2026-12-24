@@ -1,25 +1,21 @@
 ---
 name: Feature request
-about: Propose a scoped enhancement
+about: Request a change to OMERTA
 labels: enhancement
 ---
 
-## Problem Statement
+## What needs to change?
 
-What user or workflow problem should this solve?
+Describe the problem or missing behavior.
 
-## Proposed Solution
+## What should OMERTA do?
 
-Describe your preferred approach.
+Describe the result you expect.
 
-## Alternatives Considered
+## Example input
 
-What alternatives did you evaluate?
+Add a sample input if it helps explain the request. Do not include private case data or personal information.
 
-## Scope and Constraints
+## Other details
 
-List assumptions, dependencies, and boundaries.
-
-## Additional Context
-
-Add references or examples if useful.
+Add links or technical details that are relevant.
